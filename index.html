@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PR.SOCIAL Worker</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#68738a;--blue:#4f46e5;--line:#e7eaf2;--green:#0f9d72;--red:#d64545}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(120deg,#24206f,#5146df);color:white;padding:22px 16px}
+.wrap{max-width:1050px;margin:auto;padding:0 14px}header h1{margin:0;font-size:23px}header p{margin:5px 0 0;color:#dedcff;font-size:13px}
+main{max-width:1050px;margin:18px auto;padding:0 14px 40px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 5px 20px #20284a08}
+h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{padding:13px;border-radius:12px;background:#f4f5ff}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--muted)}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d9deea;border-radius:10px;font:inherit;background:white;color:var(--ink);margin:5px 0 10px}
+textarea{min-height:105px;resize:vertical}button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11px 15px;font:600 14px system-ui;cursor:pointer}
+button.secondary{background:#eceeff;color:#3730a3}button.danger{background:#fff0f0;color:#b42323}button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row button{flex:0 0 auto}
+.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:12px}.tabs button{white-space:nowrap;background:#e8eaf5;color:#4b5368}.tabs button.active{background:var(--blue);color:white}
+.panel{display:none}.panel.active{display:block}.notice{padding:11px;border-radius:10px;background:#fff8e5;color:#755500;font-size:13px;margin:10px 0}
+.good{background:#e9f8f1;color:#08734e}.bad{background:#fff0f0;color:#a52b2b}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}
+.tablewrap{overflow:auto}.order{border:1px solid var(--line);padding:12px;border-radius:12px;margin:9px 0}.order a{word-break:break-all}
+.hidden{display:none!important}.status{font-size:12px;color:var(--muted);margin-top:8px;white-space:pre-wrap;word-break:break-word}
+@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}header h1{font-size:20px}.card{padding:13px}table{min-width:600px}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>⚡ PR.SOCIAL WORKER</h1><p>আপনার Worker API Dashboard</p></div></header>
+<main>
+<section id="login" class="card">
+<h2>🔐 Dashboard Login</h2><p class="muted">আপনার নিজের ওয়েবসাইটের Dashboard Password দিন। PR.SOCIAL API Key এখানে দিতে হবে না।</p>
+<input id="password" type="password" placeholder="Dashboard Password">
+<button onclick="login()">লগইন করুন</button><div id="loginMsg" class="status"></div>
+</section>
+<div id="app" class="hidden">
+<div class="card">
+<div class="row"><div><h2>Dashboard Overview</h2><div class="muted">API-এর বর্তমান অবস্থা ও সার্ভিস</div></div><button class="secondary" onclick="refreshAll()">↻ Refresh</button><button class="danger" onclick="logout()">Logout</button></div>
+<div class="grid" style="margin-top:12px">
+<div class="stat"><b id="health">—</b><span>API Status</span></div>
+<div class="stat"><b id="serviceCount">—</b><span>Active Services</span></div>
+<div class="stat"><b id="accountCount">—</b><span>Linked Accounts</span></div>
+</div><div id="topMsg" class="status"></div>
+</div>
+<nav class="tabs">
+<button class="active" data-tab="services">Services</button><button data-tab="accounts">Accounts</button><button data-tab="add">Link Accounts</button><button data-tab="orders">Orders</button>
+</nav>
+<section id="services" class="panel active card"><h2>📋 Services</h2><p class="muted">এখানে API থেকে পাওয়া সার্ভিস, ID, কাজ ও Reward দেখাবে।</p><button onclick="loadServices()">সার্ভিস দেখুন</button><div id="servicesTable" class="tablewrap" style="margin-top:12px"></div></section>
+<section id="accounts" class="panel card"><h2>👥 Linked Accounts</h2><div class="row"><select id="accountPlatform"><option value="">সব Platform</option><option>instagram</option><option>tiktok</option></select><button onclick="loadAccounts()">Accounts দেখুন</button></div><div id="accountsTable" class="tablewrap"></div></section>
+<section id="add" class="panel card"><h2>➕ Link Accounts</h2><div class="notice">শুধু নিজের বা ব্যবহারের অনুমতি আছে এমন account username দিন। Instagram password বা login code কখনো এখানে দেবেন না।</div>
+<label>Platform</label><select id="platform"><option value="instagram">Instagram</option><option value="tiktok">TikTok</option></select>
+<label>Username (প্রতি লাইনে একটি)</label><textarea id="usernames" placeholder="@username1&#10;username2"></textarea><button onclick="addAccounts()">Accounts Link করুন</button><div id="addResult" class="status"></div></section>
+<section id="orders" class="panel card"><h2>🧾 Orders</h2><div class="notice">এই ওয়েবসাইট নিজে Instagram-এ Like/Follow করবে না। আপনি অনুমোদিতভাবে কাজটি সম্পন্ন করার পরই সংশ্লিষ্ট Order-এর Report বাটনে চাপবেন। ভুল বা না-করা কাজ Report করবেন না। Order সাধারণত ১০ মিনিটের মধ্যে Report করতে হয়।</div>
+<label>Service</label><select id="serviceSelect"></select><div class="row"><div><label>কতটি Order নেবেন (সর্বোচ্চ ২০)</label><input id="orderCount" type="number" min="1" max="20" value="1"></div><div style="align-self:end"><button onclick="takeOrders()">Get Orders</button></div></div>
+<div id="ordersList"></div><div id="orderMsg" class="status"></div></section>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+let services=[], currentOrders=[];
+async function api(url,opts={}){const r=await fetch(url,{...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Request failed');return d}
+function msg(id,text,cls=''){const e=$(id);e.className='status '+cls;e.textContent=text}
+async function checkSession(){try{const s=await api('/api/session');$('login').classList.toggle('hidden',s.loggedIn);$('app').classList.toggle('hidden',!s.loggedIn);if(s.loggedIn)refreshAll()}catch(e){msg('loginMsg',e.message,'bad')}}
+async function login(){try{await api('/api/login',{method:'POST',body:JSON.stringify({password:$('password').value})});$('password').value='';checkSession()}catch(e){msg('loginMsg',e.message,'bad')}}
+async function logout(){await api('/api/logout',{method:'POST'});$('app').classList.add('hidden');$('login').classList.remove('hidden')}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
+async function refreshAll(){try{const d=await api('/api/health');$('health').textContent=d.health?.ok?'Online':'Check';services=d.services||[];$('serviceCount').textContent=services.length;fillServices();await loadAccounts();msg('topMsg','API সংযোগ সফল','good')}catch(e){msg('topMsg',e.message,'bad')}}
+function fillServices(){$('serviceSelect').innerHTML=services.map(s=>`<option value="${s.service_id}">${esc(s.name)} | ID ${s.service_id} | Available ${s.available}</option>`).join('')}
+async function loadServices(){try{const d=await api('/api/services');services=d.services||[];$('serviceCount').textContent=services.length;fillServices();$('servicesTable').innerHTML=`<table><thead><tr><th>ID</th><th>Service</th><th>Platform</th><th>Action</th><th>Reward</th><th>Available</th></tr></thead><tbody>${services.map(s=>`<tr><td>${s.service_id}</td><td>${esc(s.name)}</td><td>${esc(s.platform)}</td><td>${esc(s.action)}</td><td>$${Number(s.reward||0).toFixed(5)}</td><td>${s.available}</td></tr>`).join('')}</tbody></table>`}catch(e){$('servicesTable').textContent=e.message}}
+async function loadAccounts(){try{const p=$('accountPlatform').value;const d=await api('/api/accounts'+(p?'?platform='+encodeURIComponent(p):''));$('accountCount').textContent=d.total??(d.accounts||[]).length;$('accountsTable').innerHTML=`<table><thead><tr><th>Username</th><th>Platform</th><th>Status</th><th>Check</th><th>Tasks</th><th>Linked</th></tr></thead><tbody>${(d.accounts||[]).map(a=>`<tr><td>${esc(a.username)}</td><td>${esc(a.platform)}</td><td>${esc(a.status)}</td><td>${esc(a.check_status)}</td><td>${a.tasks_completed??0}</td><td>${esc(a.linked_at||'')}</td></tr>`).join('')}</tbody></table>`}catch(e){$('accountsTable').textContent=e.message}}
+async function addAccounts(){const names=$('usernames').value.split(/\n|,/).map(x=>x.trim()).filter(Boolean);try{const d=await api('/api/accounts/add',{method:'POST',body:JSON.stringify({platform:$('platform').value,usernames:names})});msg('addResult',JSON.stringify(d,null,2),'good');loadAccounts()}catch(e){msg('addResult',e.message,'bad')}}
+async function takeOrders(){try{const d=await api('/api/orders/take',{method:'POST',body:JSON.stringify({service_id:Number($('serviceSelect').value),count:Number($('orderCount').value)})});currentOrders=d.orders||[];renderOrders();msg('orderMsg',`Issued: ${d.issued??currentOrders.length} | সময়সীমা: ${d.ttl??600} সেকেন্ড`,'good')}catch(e){msg('orderMsg',e.message,'bad')}}
+function renderOrders(){$('ordersList').innerHTML=currentOrders.map((o,i)=>`<div class="order"><b>Order #${o.order_id}</b><p>Account: <b>${esc(o.account)}</b></p><p>Target: <a href="${safeUrl(o.url)}" target="_blank" rel="noopener">লিংক খুলুন</a></p><p class="muted">কাজটি সত্যিই সম্পন্ন করার পর নিচের বাটন চাপুন।</p><button onclick="reportOne(${i})">আমি কাজটি সম্পন্ন করেছি — Report</button><span id="orderState${i}" class="status"></span></div>`).join('')||'<p class="muted">এখনো কোনো Order নেওয়া হয়নি।</p>'}
+async function reportOne(i){const o=currentOrders[i];if(!confirm(`Order #${o.order_id} এর কাজটি কি সত্যিই সম্পন্ন করেছেন?`))return;try{const d=await api('/api/orders/report',{method:'POST',body:JSON.stringify({reports:[{order_id:o.order_id,account:o.account}]})});$('orderState'+i).textContent=JSON.stringify(d);$('orderState'+i).style.color='#08734e'}catch(e){$('orderState'+i).textContent=e.message;$('orderState'+i).style.color='#b42323'}}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function safeUrl(v){try{const u=new URL(v);return ['https:'].includes(u.protocol)?u.href:'#'}catch{return '#'}}
+checkSession();
+</script></body></html>
